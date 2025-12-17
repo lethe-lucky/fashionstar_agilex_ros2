@@ -4,10 +4,8 @@
 本文档介绍如何启动FashionStar机械臂的ROS2驱动节点，包括robo_driver节点和piper控制节点。
 
 ## 系统要求
-- Ubuntu 20.04或更高版本
-- ROS2 Humble或更高版本
-- CAN总线接口支持
-- 机械臂硬件连接
+- Ubuntu 22.04
+- ROS2 Humble
 
 ## 节点说明
 
@@ -16,6 +14,28 @@
 
 ### 2. piper_ctrl_single节点
 负责控制Piper机械臂，接收关节状态指令并驱动CAN总线上的电机。
+
+## 安装方法
+
+### 1. 安装依赖
+
+```bash
+sudo pip install pyserial
+sudo pip install fashionstar-uart-sdk
+```
+
+```bash
+pip3 install python-can
+pip3 install scipy
+pip3 install piper_sdk
+```
+
+```bash
+sudo apt install ros-$ROS_DISTRO-ros2-control
+sudo apt install ros-$ROS_DISTRO-ros2-controllers
+sudo apt install ros-$ROS_DISTRO-controller-manager
+```
+
 
 ## 启动步骤
 

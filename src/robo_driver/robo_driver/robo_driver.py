@@ -72,7 +72,10 @@ class FashionStarDriver(Node):
         except Exception as e:
             self.get_logger().error(f"机械臂连接失败: {e}")
             raise
+        # 清除圈数
+        self.disable_torque()
         self.port_handler.reset_multi_turn_angle(0xff)
+        
         # 创建发布器 - 关节状态
         self.joint_ctrl_pub = self.create_publisher(JointState, 'joint_ctrl_single', 10)
         
@@ -96,20 +99,21 @@ class FashionStarDriver(Node):
         return (degrees / 90.0) * 0.08
     
     def servoangle2jointstate(self, servo_id, servo_angle):
-        """将舵机角度转换为关节位置，先进行角度限制"""
+        """将舵机角度转换为关节位置，先取反再进行角度限制"""
         if servo_id in range(6):  # 手臂关节
+            # 先对第1、4、6关节方向取反
+            if servo_id in [0, 3, 5]:  # joint1, joint4, joint6
+                servo_angle = -servo_angle
+            
             # 根据关节名称获取角度限制
             joint_name = f'joint{servo_id + 1}'
             angle_limits = JOINT_ANGLE_LIMITS.get(joint_name, [-180.0, 180.0])
             
-            # 对角度进行限制
+            # 对取反后的角度进行限制
             limited_angle = max(angle_limits[0], min(servo_angle, angle_limits[1]))
             
-            # 转换为弧度，第1、4、6关节方向取反
-            if servo_id in [0, 3, 5]:  # joint1, joint4, joint6
-                return -self.degrees_to_radians(limited_angle)
-            else:
-                return self.degrees_to_radians(limited_angle)
+            # 转换为弧度
+            return self.degrees_to_radians(limited_angle)
         elif servo_id == 6:  # 夹爪
             # 夹爪：将角度转换为米
             return self.degrees_to_meters(servo_angle)
